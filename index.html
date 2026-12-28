@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>До лета — Lappland Countdown</title>
+  <meta name="description" content="Личный отсчёт до лета в стиле Lappland из Arknights: прогресс зимы, фазы, календарь учёбы, кикбокс и дневник каждый день.">
+  <meta name="theme-color" content="#07060c">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="До лета — Lappland Countdown">
+  <meta property="og:description" content="Сколько зимы уже позади и сколько дней осталось до лета. Учёба 6/1, кикбокс вт·чт·сб, каникулы и дневник.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var p = new URLSearchParams(location.search);
+        var t = p.get('theme') || localStorage.getItem('lapp-theme') || 'dark';
+        if (['dark', 'light', 'crimson'].indexOf(t) === -1) t = 'dark';
+        d.setAttribute('data-theme', t);
+        if (p.get('widget')) {
+          d.classList.add('is-widget');
+          if (p.get('bg') === 'transparent') d.classList.add('bg-transparent');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#countdown">К отсчёту</a>
+  <div class="bg-fx" aria-hidden="true">
+    <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
+    <span class="bg-grid"></span><span class="bg-noise"></span><span class="bg-vignette"></span>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Lapp Count — наверх">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5l8 7 5-4 5 4 8-7-3 14-10 16L10 19 7 5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 19l4 2-4 2zM26 19l-4 2 4 2z" fill="currentColor"/></svg>
+        <span>LAPP<em>COUNT</em></span>
+      </a>
+      <nav class="site-nav" aria-label="Разделы">
+        <a href="#progress">Прогресс</a>
+        <a href="#calendar">Календарь</a>
+        <a href="#schedule">Расписание</a>
+        <a href="#diary">Дневник</a>
+      </nav>
+      <div class="header-actions">
+        <div class="theme-switch" role="group" aria-label="Тема оформления">
+          <button type="button" class="theme-dot" data-theme-set="dark" title="Ночная охота — тёмная" aria-label="Тёмная тема: Ночная охота"><span class="sw sw-dark"></span></button>
+          <button type="button" class="theme-dot" data-theme-set="light" title="Белый волк — светлая" aria-label="Светлая тема: Белый волк"><span class="sw sw-light"></span></button>
+          <button type="button" class="theme-dot" data-theme-set="crimson" title="Алый разлом — багровая" aria-label="Багровая тема: Алый разлом"><span class="sw sw-crimson"></span></button>
+        </div>
+        <a class="icon-btn" href="?widget=1" target="_blank" rel="noopener" title="Открыть компактный виджет" aria-label="Открыть компактный виджет">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11.5h3M13 11.5h3M8 8.5h3M13 8.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Быстрая навигация">
+      <a href="#progress">Прогресс</a><a href="#calendar">Календарь</a><a href="#schedule">Расписание</a><a href="#diary">Дневник</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="countdown">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span><span id="hero-phase-label">Загрузка отсчёта…</span></div>
+        <h1>Лето ближе,<br><span class="grad">чем кажется.</span></h1>
+        <p class="hero-lead" id="hero-lead">Считаем дни до лета и следим, как тает зима.</p>
+
+        <div class="countdown" role="timer" aria-label="Время до лета">
+          <div class="time-block days"><strong id="cd-days">000</strong><small id="cd-days-label">дней</small></div>
+          <div class="time-block"><strong id="cd-hours">00</strong><small id="cd-hours-label">часов</small></div>
+          <div class="time-block"><strong id="cd-minutes">00</strong><small id="cd-minutes-label">минут</small></div>
+          <div class="time-block"><strong id="cd-seconds">00</strong><small id="cd-seconds-label">секунд</small></div>
+        </div>
+
+        <div class="hero-chips" aria-live="polite">
+          <span class="chip"><i class="chip-dot gold"></i><span id="chip-winter">До конца зимы: …</span></span>
+          <span class="chip"><i class="chip-dot accent"></i><span id="chip-next">До каникул: …</span></span>
+          <span class="chip"><i class="chip-dot cyan"></i><span id="chip-today">Сегодня: …</span></span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#progress">Смотреть прогресс
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#diary">Записать день</a>
+        </div>
+        <p class="hero-target">Цель: <strong id="hero-target">1 июня</strong> · <span id="hero-season">сезон</span></p>
+      </div>
+
+      <div class="hero-art">
+        <div class="art-glow" aria-hidden="true"></div>
+        <div class="art-frame">
+          <img src="assets/lappland.jpg" alt="Lappland из Arknights: беловолосая волчица с характерной улыбкой и жестом руки" width="736" height="736" fetchpriority="high">
+          <div class="art-shade" aria-hidden="true"></div>
+          <div class="art-badge"><span class="pulse-dot"></span>Lappland mode</div>
+          <div class="art-side" aria-hidden="true">WHITE WOLF · FAN ART · 001</div>
+          <div class="art-status">
+            <span class="art-status-kicker">Зима пережита</span>
+            <strong id="art-status-pct">0%</strong>
+            <span id="art-status-note">осталось …</span>
+          </div>
+        </div>
+        <div class="art-rune" aria-hidden="true">wolf</div>
+      </div>
+
+      <div class="widget-card" aria-hidden="true">
+        <div class="w-head"><span class="w-brand">LAPP<span>·COUNT</span></span><span class="w-phase" id="w-phase">…</span></div>
+        <div class="w-days-row"><span class="w-days" id="w-days">000</span><span class="w-days-label"><span id="w-days-word">дней</span><br>до лета</span></div>
+        <div class="w-units">
+          <span><b id="w-hours">00</b>ч</span><i>:</i><span><b id="w-minutes">00</b>м</span><i>:</i><span><b id="w-seconds">00</b>с</span>
+        </div>
+        <div class="w-progress"><i id="w-fill"></i></div>
+        <div class="w-foot"><span id="w-winter">Зима: …</span><span id="w-next">…</span></div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="section" id="progress">
+      <div class="section-head reveal">
+        <span class="section-kicker">01 · Прогресс</span>
+        <h2>Сколько уже <span class="grad">позади</span></h2>
+        <p>Три взгляда на один путь: текущая фаза, зима и общий забег до 1 июня. Чем меньше остаётся — тем ярче цифры.</p>
+      </div>
+
+      <div class="progress-grid">
+        <article class="panel ring-card reveal">
+          <div class="card-top"><span class="mini-kicker">Текущая фаза</span><span class="badge" id="phase-badge">…</span></div>
+          <div class="ring-row">
+            <div class="ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><linearGradient id="rg-phase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent-2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>
+                <circle class="ring-bg" cx="60" cy="60" r="51"/>
+                <circle class="ring-fill" id="ring-phase" cx="60" cy="60" r="51" pathLength="100" stroke="url(#rg-phase)"/>
+              </svg>
+              <div class="ring-center"><strong id="ring-phase-pct">0%</strong><span>фазы</span></div>
+            </div>
+            <div class="ring-info">
+              <h3 id="ring-phase-title">…</h3>
+              <p id="ring-phase-desc">…</p>
+            </div>
+          </div>
+          <div class="ring-foot"><span id="ring-phase-days">…</span><span id="ring-phase-step">…</span></div>
+        </article>
+
+        <article class="panel ring-card reveal">
+          <div class="card-top"><span class="mini-kicker">Зима · 1 ноя — 31 мар</span><span class="badge winter" id="winter-badge">…</span></div>
+          <div class="ring-row">
+            <div class="ring winter">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><linearGradient id="rg-winter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cyan)"/><stop offset=".55" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--hot)"/></linearGradient></defs>
+                <circle class="ring-bg" cx="60" cy="60" r="51"/>
+                <circle class="ring-fill" id="ring-winter" cx="60" cy="60" r="51" pathLength="100" stroke="url(#rg-winter)"/>
+              </svg>
+              <div class="ring-center"><strong id="ring-winter-pct">0%</strong><span>зимы</span></div>
+            </div>
+            <div class="ring-info">
+              <h3 id="ring-winter-title">Зима идёт</h3>
+              <p id="ring-winter-desc">…</p>
+            </div>
+          </div>
+          <div class="ring-foot"><span id="ring-winter-days">…</span><span>финиш — 31 марта</span></div>
+        </article>
+
+        <article class="panel ring-card reveal">
+          <div class="card-top"><span class="mini-kicker">Путь до лета</span><span class="badge summer" id="summer-badge">…</span></div>
+          <div class="ring-row">
+            <div class="ring summer">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><linearGradient id="rg-summer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gold)"/><stop offset=".55" stop-color="var(--hot)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>
+                <circle class="ring-bg" cx="60" cy="60" r="51"/>
+                <circle class="ring-fill" id="ring-summer" cx="60" cy="60" r="51" pathLength="100" stroke="url(#rg-summer)"/>
+              </svg>
+              <div class="ring-center"><strong id="ring-summer-pct">0%</strong><span>пути</span></div>
+            </div>
+            <div class="ring-info">
+              <h3 id="ring-summer-title">До лета</h3>
+              <p id="ring-summer-desc">…</p>
+            </div>
+          </div>
+          <div class="ring-foot"><span id="ring-summer-days">…</span><span>старт — 1 ноября</span></div>
+        </article>
+      </div>
+
+      <div class="panel battery-card reveal">
+        <div class="battery-head">
+          <div><span class="mini-kicker">Заряд зимы</span><h3 id="battery-title">Зима ещё в силе</h3></div>
+          <div class="battery-num"><strong id="battery-pct">100%</strong><span>осталось</span></div>
+        </div>
+        <div class="battery-track" role="progressbar" aria-label="Остаток зимы" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="battery-track"><div class="battery-fill" id="battery-fill"></div></div>
+        <div class="battery-scale"><span>1 ноя</span><span>31 дек</span><span>14 фев</span><span>31 мар</span></div>
+        <p class="battery-note" id="battery-note">…</p>
+      </div>
+
+      <article class="panel daylight-panel reveal" id="daylight-panel" aria-labelledby="dl-heading">
+        <div class="dl-main">
+          <div class="panel-head dl-head">
+            <div>
+              <span class="mini-kicker">Световой день · Набережные Челны</span>
+              <h3 id="dl-heading">Сколько света уже прибавилось</h3>
+            </div>
+            <span class="badge" id="dl-badge">…</span>
+          </div>
+
+          <div class="dl-times">
+            <div class="dl-time">
+              <span class="dl-sun dl-sunrise" aria-hidden="true">🌅</span>
+              <span><small>Восход</small><strong id="dl-sunrise">08:00</strong></span>
+            </div>
+            <div class="dl-time-pct"><strong id="dl-bar-pct">0%</strong><small id="dl-bar-label">светового дня прошло</small></div>
+            <div class="dl-time dl-time-set">
+              <span><small>Закат</small><strong id="dl-sunset">15:04</strong></span>
+              <span class="dl-sun dl-sunset" aria-hidden="true">🌇</span>
+            </div>
+          </div>
+
+          <div class="dl-track" id="dl-track" role="progressbar" aria-label="Сколько светового дня прошло" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="dl-fill"></i></div>
+          <p class="dl-status" id="dl-status">…</p>
+
+          <div class="dl-stats">
+            <div class="dl-stat"><span>Длина дня</span><strong id="dl-length">…</strong><small id="dl-delta">…</small></div>
+            <div class="dl-stat"><span id="dl-gain-label">Прибыло с 21 декабря</span><strong id="dl-gain">…</strong><small id="dl-gain-note">…</small></div>
+            <div class="dl-stat"><span>До летнего солнцестояния</span><strong id="dl-to-solstice">…</strong><small>21 июня — самый длинный день</small></div>
+          </div>
+        </div>
+
+        <aside class="dl-kick" aria-label="Кикбокс в свет">
+          <span class="mini-kicker">Кикбокс в свет · <span id="dl-kick-time">18:00</span></span>
+          <strong class="dl-kick-title" id="dl-kick-title">…</strong>
+          <p class="dl-kick-text" id="dl-kick-text">…</p>
+          <span class="badge dl-kick-badge accent" id="dl-kick-badge">…</span>
+        </aside>
+      </article>
+
+      <div class="phase-timeline reveal" id="phase-timeline" aria-label="Фазы отсчёта"></div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="section" id="calendar">
+      <div class="section-head reveal">
+        <span class="section-kicker">02 · Календарь</span>
+        <h2>Карта <span class="grad">зимы</span> по месяцам</h2>
+        <p>Ноябрь — май как на ладони: учёба, выходные, каникулы и кикбокс. Нажми на любой день, чтобы увидеть детали и сколько до лета оставалось именно тогда.</p>
+      </div>
+
+      <div class="panel day-view reveal" id="day-view">
+        <div class="day-view-main">
+          <span class="mini-kicker">Выбранный день</span>
+          <strong id="day-view-title">…</strong>
+          <p id="day-view-desc">…</p>
+        </div>
+        <div class="day-view-badges" id="day-view-badges"></div>
+      </div>
+
+      <div class="legend reveal" aria-label="Обозначения дней">
+        <span><i class="lg study"></i>Учёба 6/1</span>
+        <span><i class="lg weekend"></i>Выходной</span>
+        <span><i class="lg vacation"></i>Каникулы</span>
+        <span><i class="lg rest"></i>Отдых / праздник</span>
+        <span><i class="lg kick"></i>Кикбокс (вт·чт·сб)</span>
+        <span><i class="lg entry"></i>Есть запись в дневнике</span>
+      </div>
+
+      <div class="months-grid" id="months-grid"></div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="section" id="schedule">
+      <div class="section-head reveal">
+        <span class="section-kicker">03 · Расписание</span>
+        <h2>Учёба, кикбокс и <span class="grad">передышки</span></h2>
+        <p>Твоя неделя всегда под рукой: шесть учебных дней с одним выходным, тренировки по вторникам, четвергам и субботам, а также все каникулы и праздники.</p>
+      </div>
+
+      <div class="schedule-layout">
+        <div class="panel week-panel reveal">
+          <div class="panel-head"><h3>Твоя неделя</h3><span class="mini-kicker" id="week-range">…</span></div>
+          <div class="week-scroll"><div class="week-strip" id="week-strip"></div></div>
+          <div class="rule-grid">
+            <div class="rule-card">
+              <span class="rule-tag">6/1</span>
+              <strong>Учёба</strong>
+              <span>Понедельник — суббота. Воскресенье — выходной. Каникулы и праздники главнее расписания.</span>
+            </div>
+            <div class="rule-card">
+              <span class="rule-tag cyan">Кикбокс</span>
+              <strong>Вт · Чт · Сб</strong>
+              <span id="rule-kick-today">…</span>
+            </div>
+            <div class="rule-card">
+              <span class="rule-tag gold">Каникулы</span>
+              <strong>Когда отдыхаем</strong>
+              <span>31 дек — 10 янв · 22–23 фев · 6–8 мар · 27 мар — 4 апр · 1–3 и 8–10 мая · с 27 мая.</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel upcoming-panel reveal" aria-label="Ближайшие события">
+          <div class="panel-head"><h3>Что дальше</h3><span class="live-tag"><i class="pulse-dot"></i>сейчас</span></div>
+          <ol class="upcoming-list" id="upcoming-list"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DIARY -->
+    <section class="section" id="diary">
+      <div class="section-head reveal">
+        <span class="section-kicker">04 · Дневник</span>
+        <h2>Каждый день — <span class="grad">одна запись</span></h2>
+        <p>Отмечай настроение, тренировки и мысли. Записи хранятся в этом браузере, а с необязательной синхронизацией GitHub — ещё и в твоём репозитории, чтобы быть на всех устройствах.</p>
+      </div>
+
+      <div class="diary-layout">
+        <form class="panel entry-form reveal" id="entry-form" novalidate>
+          <div class="panel-head">
+            <div><span class="mini-kicker">Сегодня</span><h3 id="entry-date">…</h3></div>
+            <span class="badge" id="entry-status-badge">…</span>
+          </div>
+          <div class="entry-meta" id="entry-meta"></div>
+
+          <fieldset class="field mood-field">
+            <legend>Настроение дня</legend>
+            <div class="mood-row" id="mood-row">
+              <label class="mood-btn" title="Силы на нуле"><input type="radio" name="mood" value="1"><span class="mood-emoji">😮‍💨</span><span>Пусто</span></label>
+              <label class="mood-btn" title="Так себе"><input type="radio" name="mood" value="2"><span class="mood-emoji">😔</span><span>Так себе</span></label>
+              <label class="mood-btn" title="Нормально"><input type="radio" name="mood" value="3"><span class="mood-emoji">😐</span><span>Норм</span></label>
+              <label class="mood-btn" title="Хорошо"><input type="radio" name="mood" value="4"><span class="mood-emoji">🙂</span><span>Хорошо</span></label>
+              <label class="mood-btn" title="На максимуме"><input type="radio" name="mood" value="5"><span class="mood-emoji">🔥</span><span>Огонь</span></label>
+            </div>
+          </fieldset>
+
+          <label class="check-row" id="kickbox-row" for="entry-kickbox">
+            <input type="checkbox" id="entry-kickbox">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text"><strong>Был(а) на кикбоксе</strong><small id="kickbox-hint">Сегодня тренировочный день</small></span>
+          </label>
+
+          <div class="field">
+            <label for="entry-note">Запись дня <span id="note-count">0 / 600</span></label>
+            <textarea id="entry-note" maxlength="600" rows="4" placeholder="Как прошёл день? Что успел(а)? О чём думаешь перед летом?"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="save-entry-btn">Записать день</button>
+            <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="panel journal-panel reveal">
+          <div class="journal-stats">
+            <div class="j-stat"><strong id="stat-entries">0</strong><span>записей</span></div>
+            <div class="j-stat"><strong id="stat-streak">0</strong><span>дней подряд</span></div>
+            <div class="j-stat"><strong id="stat-kickbox">0</strong><span>тренировок</span></div>
+          </div>
+          <div class="panel-head journal-head">
+            <h3>Последние записи</h3>
+            <div class="journal-tools">
+              <button type="button" class="mini-btn" id="export-btn">Экспорт</button>
+              <label class="mini-btn">Импорт<input type="file" id="import-input" accept="application/json,.json" hidden></label>
+            </div>
+          </div>
+          <div class="journal-list" id="journal-list"></div>
+
+          <details class="sync-box" id="sync-box">
+            <summary><span>Синхронизация с GitHub</span><i class="sync-dot" id="sync-indicator" title="Не настроена"></i></summary>
+            <p class="sync-help">GitHub Pages — статический хостинг, он не умеет сам записывать данные. Но сайт может коммитить <code>data/journal.json</code> в твой репозиторий через GitHub API. Создай fine-grained token с доступом <b>Contents: Read and write</b> только к репозиторию сайта. Токен хранится лишь в этом браузере (localStorage).</p>
+            <div class="sync-grid">
+              <label>Владелец<input id="sync-owner" placeholder="username" autocomplete="off" spellcheck="false"></label>
+              <label>Репозиторий<input id="sync-repo" placeholder="lappland-count" autocomplete="off" spellcheck="false"></label>
+              <label>Ветка<input id="sync-branch" value="main" autocomplete="off" spellcheck="false"></label>
+              <label>Путь к файлу<input id="sync-path" value="data/journal.json" autocomplete="off" spellcheck="false"></label>
+              <label class="wide">Fine-grained token<input id="sync-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <div class="sync-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="sync-save">Сохранить и синхронизировать</button>
+              <button type="button" class="mini-btn" id="sync-pull">Загрузить</button>
+              <button type="button" class="mini-btn" id="sync-push">Отправить</button>
+              <button type="button" class="mini-btn danger" id="sync-forget">Забыть токен</button>
+            </div>
+            <p class="sync-status" id="sync-status" role="status" aria-live="polite"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Lapp Count — наверх">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5l8 7 5-4 5 4 8-7-3 14-10 16L10 19 7 5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 19l4 2-4 2zM26 19l-4 2 4 2z" fill="currentColor"/></svg>
+          <span>LAPP<em>COUNT</em></span>
+        </a>
+        <p>Фанатский отсчёт до лета в стиле Lappland из Arknights. Сделано для себя — и чтобы зима наконец показала, сколько её осталось.</p>
+      </div>
+      <div class="footer-socials">
+        <span class="mini-kicker">Автор</span>
+        <a class="social-link tg" href="https://t.me/UltaDev" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.8.1 2.1l4.5 1.4 1.7 5.2c.3.9 1.4 1.1 2 .5l2.5-2.4 4.6 3.4c.8.6 1.9.1 2.1-.8l3-14.6c.2-1.1-.8-2-1.9-1.5z" fill="currentColor"/><path d="m8.1 14.8 9.5-7.1-7.2 8.2-.2 3.5-1.2-3.7-2.7-.8 1.8-.1z" fill="#fff" opacity=".45"/></svg>
+          <span><small>Telegram</small><strong>@UltaDev</strong></span>
+        </a>
+        <a class="social-link yt" href="https://youtube.com/@sipher.mp4" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5" fill="currentColor"/><path d="M10 9.2v5.6l5-2.8-5-2.8z" fill="#fff"/></svg>
+          <span><small>YouTube</small><strong>@sipher.mp4</strong></span>
+        </a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> UltaDev · Fan-made проект, не связан с Arknights и Hypergryph. Изображение Lappland — фанатский арт из Pinterest.</span>
+      <a href="?widget=1" target="_blank" rel="noopener">Открыть виджет ↗</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
+</body>
+</html>
